@@ -1,0 +1,224 @@
+{
+  "name": "My workflow 3",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "17BqXon-g_0CcZsy7At85sddubUwOFV9lXk9skQiorRg",
+          "mode": "list",
+          "cachedResultName": "Submissions",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17BqXon-g_0CcZsy7At85sddubUwOFV9lXk9skQiorRg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17BqXon-g_0CcZsy7At85sddubUwOFV9lXk9skQiorRg/edit#gid=0"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "eb611cda-b9f7-42a9-882f-669deb76958c",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "gXbEUsCkE69qbF7M",
+          "name": "Google Sheets Trigger account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a medical assistant. Analyze the given symptoms and provide the result clearly.\n(age, gender, lifestyle, blood pressure, sugar, cholesterol, and symptoms).\n\n- Summarize the condition in short.\n- List the key risk findings in bullet points.\n- Mention if the case is HIGH RISK or LOW RISK clearly at the end.\n- Keep the response clean, professional, and concise.\n\nPatient details:\n\nName: {{$json[\"Name\"]}}\nAge: {{$json[\"Age\"]}}\nGender: {{$json[\"Gender\"]}}\nLifestyle: {{$json[\"Lifestyle\"]}}\nBlood Pressure: {{$json[\"BP\"]}}\nSugar: {{$json[\"Sugar\"]}}\nCholesterol: {{$json[\"Cholesterol\"]}}\nSymptoms: {{$json[\"Symptoms\"]}}\n\nNow generate a clear and short health risk prediction.\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "270a10b6-1033-4ce3-ae5e-881a74300773",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "bb923057-9265-498a-a3a8-e325ce41d903",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "EYa57hAPAdzVt81v",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e4d37b91-9b01-43bc-b30e-51188f2dce3e",
+              "leftValue": "={{ $(\"AI Agent\").item.json.output }}",
+              "rightValue": "(chest pain|heart pain|breath|breathing problems|shortness of breath)",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        0
+      ],
+      "id": "a29b4052-547d-444c-8992-2979fdad8b54",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Google Sheets Trigger').item.json.Email }}",
+        "subject": "=Health Risk Alert for {{ $(\"Google Sheets Trigger\").item.json.Name }}",
+        "message": "=Hello {{ $(\"Google Sheets Trigger\").item.json.Name }},  Based on your submitted details, our system flagged a possible **High Health Risk**.  🔎 Summary from AI Agent: {{ $(\"AI Agent\").item.json.output }}  ⚠️ Please consult a healthcare professional immediately.  Stay safe, Your Health Monitoring System",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        784,
+        -96
+      ],
+      "id": "e8316173-8288-49a8-b579-24c6f04b0d66",
+      "name": "Send a message",
+      "webhookId": "3947d8e8-9e3f-4de5-a8b3-b5f21fb99fdf",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "6eW0n1jsKg9hddjB",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Google Sheets Trigger').item.json.Email }}",
+        "subject": "=Health Summary for {{ $(\"Google Sheets Trigger\").item.json.Name }}",
+        "message": "=Hello {{ $(\"Google Sheets Trigger\").item.json.Name }},  Here is your health summary from our system:  {{ $(\"AI Agent\").item.json.output }}  ✅ No severe risks detected at this time.  Stay healthy, Your Health Monitoring System",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        768,
+        112
+      ],
+      "id": "e8abb106-0cdb-4b20-945d-e06086855142",
+      "name": "Send a message1",
+      "webhookId": "ce0beba8-c40d-4add-8528-4e2ec2612436",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "6eW0n1jsKg9hddjB",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "66fb70fe-45f2-4410-b2ab-1a13f63bab21",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4b3d95775040de3d19caf90712ac827e2e2719213828c4f767b61682f25f42cd"
+  },
+  "id": "Pi8sCQVtpcqgh5MR",
+  "tags": []
+}

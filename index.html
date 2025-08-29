@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Disease Prediction Form</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f9f9f9; padding: 40px; }
+    .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    h2 { text-align: center; }
+    label { display: block; margin: 10px 0 5px; font-weight: bold; }
+    input, select, textarea, button { width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 6px; border: 1px solid #ccc; }
+    button { background: #4CAF50; color: white; cursor: pointer; font-size: 16px; }
+    button:hover { background: #45a049; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Early Disease Prediction</h2>
+    <form id="predictionForm">
+      <label>Name</label>
+      <input type="text" name="name" required>
+
+      <label>Age</label>
+      <input type="number" name="age" required>
+
+      <label>Gender</label>
+      <select name="gender" required>
+        <option value="">--Select--</option>
+        <option>Male</option>
+        <option>Female</option>
+        <option>Other</option>
+      </select>
+
+      <label>Lifestyle</label>
+      <select name="lifestyle" required>
+        <option value="">--Select--</option>
+        <option>Sedentary</option>
+        <option>Moderately Active</option>
+        <option>Active</option>
+      </select>
+
+      <label>Email</label>
+      <input type="email" name="email" required>
+
+      <label>Phone</label>
+      <input type="text" name="phone" required>
+
+      <label>Blood Pressure (mmHg)</label>
+      <input type="text" name="bp">
+
+      <label>Sugar Level (mg/dL)</label>
+      <input type="text" name="sugar">
+
+      <label>Cholesterol (mg/dL)</label>
+      <input type="text" name="cholesterol">
+
+      <label>Symptoms</label>
+      <textarea name="symptoms" rows="3"></textarea>
+
+      <button type="submit">Submit</button>
+    </form>
+    <p id="msg"></p>
+  </div>
+
+  <script>
+    const scriptURL = "https://script.google.com/macros/s/AKfycbwXCizMqAbkihSxZMWfeX-laKo1ODxCCYcf2GWNzpIkNq2vk9-1vzAqbT7O6h36GGvZGQ/exec"; // Replace with your Web App URL
+    const form = document.getElementById("predictionForm");
+    const msg = document.getElementById("msg");
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      fetch(scriptURL, {
+        method: "POST",
+        body: new FormData(form)   // ✅ send as FormData (works with Apps Script)
+      })
+      .then(response => {
+        if (response.ok) {
+          msg.textContent = "✅ Submitted Successfully!";
+          form.reset();
+        } else {
+          msg.textContent = "❌ Error while submitting.";
+        }
+      })
+      .catch(err => msg.textContent = "❌ Error: " + err);
+    });
+  </script>
+</body>
+</html>
